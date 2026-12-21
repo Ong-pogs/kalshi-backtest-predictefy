@@ -55,13 +55,13 @@ The repository contains the source and tests. Local API responses, candle archiv
 
 | Plan | Price | History it reads | What happens here |
 |---|---|---|---|
-| Free | $0 | 7 days | These contracts settled more than 7 days ago, so `fetch.py` is refused with `403 PLAN_REQUIRED` and prints the upgrade link. `python fetch.py --free` works. |
-| Builder | $48.88 a month | 12 months | `python fetch.py` works as it is. |
+| $0 plan | $0 | 7 days | These contracts settled more than 7 days ago, so `fetch.py` is refused with `403 PLAN_REQUIRED` and prints the upgrade link. `python fetch.py --free` works. |
+| Advanced | $48.88 a month | 12 months | `python fetch.py` works as it is. |
 | Pro | $149 a month | unlimited | `python fetch.py --all` also reads the few candles older than 12 months. |
 
-Plans and prices above were checked on October 18, 2026. Check [Predictefy pricing](https://predictefy.com/en/pricing) and the [API credits and history-window rules](https://docs.predictefy.com/guides/credits/) before collecting data. The free plan includes 25,000 credits a month; its history window limits access to these older contracts.
+Plans and prices above were checked on December 21, 2026. Check [Predictefy pricing](https://predictefy.com/en/pricing) and the [API credits and history-window rules](https://docs.predictefy.com/guides/credits/) before collecting data. The $0 plan includes 25,000 credits a month; its history window limits access to these older contracts.
 
-To try the whole pipeline on the free plan:
+To try the whole pipeline on the $0 plan:
 
 ```bash
 python fetch.py --free                                   # last 7 days of the open October contracts (56 credits)
@@ -69,7 +69,7 @@ python backtest.py --data data-free --out results-free
 python serve.py --results results-free
 ```
 
-The free example targets the October 2026 event, which was still open when recorded. It reads a rolling seven-day window. Once that event ages outside the window, choose a current event by updating `FREE_EVENT` in `kalshi_backtest/config.py`; see [finding contracts with the market API](https://docs.predictefy.com/api/operations/fetchmarkets/). Unsettled positions use the last traded price and are labelled accordingly.
+The `--free` example targets the October 2026 event, which was still open when recorded. It reads a rolling seven-day window. Once that event ages outside the window, choose a current event by updating `FREE_EVENT` in `kalshi_backtest/config.py`; see [finding contracts with the market API](https://docs.predictefy.com/api/operations/fetchmarkets/). Unsettled positions use the last traded price and are labelled accordingly.
 
 ## What this costs to run
 
