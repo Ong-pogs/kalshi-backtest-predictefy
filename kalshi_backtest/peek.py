@@ -1,6 +1,6 @@
 """Print one raw candle exactly as Predictefy returns it, so you can see what the backtest reads.
 
-    python peek.py            the last traded hour of a settled Fed contract (needs the Builder plan)
+    python peek.py            the last traded hour of a settled Fed contract (needs the Advanced plan)
     python peek.py --open     the last 7 days of a contract that is still open (free plan)
 
 One history read, 5 credits.

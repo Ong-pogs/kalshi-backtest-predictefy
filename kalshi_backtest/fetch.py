@@ -1,6 +1,6 @@
 """Pull hourly Kalshi candles through Predictefy and save them for offline backtests.
 
-    python fetch.py              the last 12 months (needs the Builder plan)
+    python fetch.py              the last 12 months (needs the Advanced plan)
     python fetch.py --all        everything the API has for these contracts
     python fetch.py --free       the last 7 days of the open October contracts (free plan)
 
@@ -66,7 +66,7 @@ def plan_message(error: PredictefyError, mode: str) -> str:
         "",
         f"Predictefy answered {error.status} {error.code}: {error.message}",
         "",
-        "The free plan reads 7 days of price history. Builder reads 12 months, Pro reads all of it.",
+        "The free plan reads 7 days of price history. Advanced reads 12 months, Pro reads all of it.",
         f"Upgrade here: {config.UPGRADE_URL}",
     ]
     if mode != "free":
@@ -134,7 +134,7 @@ def read_settlements(tickers: list[str]) -> dict[str, dict[str, Any]]:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--months", type=int, default=12, help="how many months back to read (default 12, the Builder window)")
+    parser.add_argument("--months", type=int, default=12, help="how many months back to read (default 12, the Advanced window)")
     parser.add_argument("--all", action="store_true", help="read everything the API has (older than 12 months needs Pro)")
     parser.add_argument("--free", action="store_true", help="the last 7 days of the open October contracts")
     parser.add_argument("--out", type=Path, default=None, help="folder to write (default data/, or data-free/ with --free)")

@@ -39,7 +39,7 @@ class Paging(unittest.TestCase):
 
 class PlanGate(unittest.TestCase):
     def test_the_message_names_the_plans_and_links_the_upgrade(self):
-        error = PredictefyError(status=403, code="PLAN_REQUIRED", message="history window requires Builder")
+        error = PredictefyError(status=403, code="PLAN_REQUIRED", message="history window requires Advanced")
         text = plan_message(error, "12 months")
         self.assertIn("403 PLAN_REQUIRED", text)
         self.assertIn("7 days", text)

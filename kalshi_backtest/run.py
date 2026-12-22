@@ -284,7 +284,7 @@ def main(argv: Optional[list[str]] = None) -> int:
               f"orders {o['placed']} (full {o['filledInFull']}, part {o['filledInPart']}, none {o['neverFilled']})  fills {summary['fills']}")
 
     fetched = datetime.fromisoformat(manifest["fetchedAt"])
-    builder_cutoff = int((fetched - timedelta(days=365)).timestamp() * 1000)
+    advanced_cutoff = int((fetched - timedelta(days=365)).timestamp() * 1000)
     free_cutoff = int((fetched - timedelta(days=7)).timestamp() * 1000)
     series, stamps, labels, dropped, by_month = {}, [], {}, {}, {}
     for market in listed:
@@ -327,9 +327,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             "contractHours": hours,
             "shareOfHoursWithCandle": round(len(stamps) / hours, 4) if hours else None,
             "byMonth": dict(sorted(by_month.items())),
-            "olderThanBuilderWindow": sum(1 for s in stamps if s < builder_cutoff),
+            "olderThanAdvancedWindow": sum(1 for s in stamps if s < advanced_cutoff),
             "insideFreeWindow": sum(1 for s in stamps if s >= free_cutoff),
-            "builderCutoff": builder_cutoff,
+            "advancedCutoff": advanced_cutoff,
             "credits": manifest["credits"],
         },
         "plans": list(config.PLANS),

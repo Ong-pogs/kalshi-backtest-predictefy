@@ -471,9 +471,9 @@ function renderCost() {
     <tr><td><b>The whole backtest</b></td><td class="r num"><b>${c.catalogReads + c.historyReads}</b></td><td></td><td class="r num"><b style="font-size:30px">${c.charged}</b></td></tr>
     <tr><td>Run both strategies again from the saved candles</td><td class="r num">0</td><td></td><td class="r num">0</td></tr>`;
   $('#costSrc').innerHTML = `<b>counted from</b> the x-credits-charged header on each response · <b>settlement results</b> Kalshi's public market record, no key`;
-  const inWindow = {Free: d.insideFreeWindow, Builder: d.candlesUsable - d.olderThanBuilderWindow, Pro: d.candlesUsable};
+  const inWindow = {Free: d.insideFreeWindow, Advanced: d.candlesUsable - d.olderThanAdvancedWindow, Pro: d.candlesUsable};
   $('#plans').innerHTML = `<div class="plan head"><span class="label">Plan</span><span class="label">Price</span><span class="label">Credits a month</span><span class="label">History</span><span class="label">Of these ${count(d.candlesUsable)} candles</span></div>` +
-    R.plans.map(p => `<div class="plan${p.plan === 'Builder' ? ' you' : ''}" data-plan="${esc(p.plan)}"><b>${esc(p.plan)}</b><span>${esc(p.price)}</span><span class="num">${count(p.credits)}</span><span>${esc(p.history)}</span><span class="num"><b>${count(inWindow[p.plan] ?? 0)}</b> <span class="dim">${inWindow[p.plan] === d.candlesUsable ? 'all of them' : inWindow[p.plan] ? `all but ${count(d.candlesUsable - inWindow[p.plan])}` : 'they settled more than 7 days ago'}</span></span></div>`).join('');
+    R.plans.map(p => `<div class="plan${p.plan === 'Advanced' ? ' you' : ''}" data-plan="${esc(p.plan)}"><b>${esc(p.plan)}</b><span>${esc(p.price)}</span><span class="num">${count(p.credits)}</span><span>${esc(p.history)}</span><span class="num"><b>${count(inWindow[p.plan] ?? 0)}</b> <span class="dim">${inWindow[p.plan] === d.candlesUsable ? 'all of them' : inWindow[p.plan] ? `all but ${count(d.candlesUsable - inWindow[p.plan])}` : 'they settled more than 7 days ago'}</span></span></div>`).join('');
   $('#upgrade').href = R.upgradeUrl;
   drawWindows(inWindow);
 }
@@ -488,10 +488,10 @@ function drawWindows(inWindow) {
     g += `<path d="M${bx},${colH}v${-(h - r)}a${r},${r} 0 0 1 ${r},${-r}h${bw - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - r}z" fill="#3987e5"/><text x="${bx + bw / 2}" y="${colH - h - 7}" text-anchor="middle" class="val num" style="font-size:14px">${count(n)}</text><text x="${bx + bw / 2}" y="${colH + 20}" text-anchor="middle">${MONTHS[mo - 1]}${mo === 1 || key === months[0][0] ? ' ' + String(yr).slice(2) : ''}</text>`;
   }
   g += `<line x1="${L}" x2="${W - Rr}" y1="${colH}" y2="${colH}" stroke="#383835"/><text x="0" y="${colH - 6}" class="note">candles a month</text><text x="${x(now)}" y="${colH + 20}" text-anchor="middle">Oct</text>`;
-  const rows = [['Free', now - 7 * 864e5, '7 days'], ['Builder', now - 365 * 864e5, '12 months'], ['Pro', t0, 'unlimited']];
+  const rows = [['Free', now - 7 * 864e5, '7 days'], ['Advanced', now - 365 * 864e5, '12 months'], ['Pro', t0, 'unlimited']];
   rows.forEach(([plan, from, text], i) => {
     const yy = colH + 40 + i * 34, a = Math.max(L, x(from)), w = Math.max(5, x(now) - a);
-    g += `<text x="0" y="${yy + 15}" class="val" style="font-size:17px">${esc(plan)}</text><text x="76" y="${yy + 15}" class="note">${esc(text)}</text><rect x="${L}" y="${yy + 3}" width="${W - L - Rr}" height="16" rx="4" fill="#232321"/><rect x="${a}" y="${yy + 3}" width="${w}" height="16" rx="4" fill="${plan === 'Builder' ? '#c41e3a' : '#898781'}"/><text x="${W - Rr + 14}" y="${yy + 16}" class="val num" style="font-size:16px">${count(inWindow[plan] ?? 0)} <tspan style="fill:#898781;font-weight:400">of ${count(d.candlesUsable)} candles</tspan></text>`;
+    g += `<text x="0" y="${yy + 15}" class="val" style="font-size:17px">${esc(plan)}</text><text x="76" y="${yy + 15}" class="note">${esc(text)}</text><rect x="${L}" y="${yy + 3}" width="${W - L - Rr}" height="16" rx="4" fill="#232321"/><rect x="${a}" y="${yy + 3}" width="${w}" height="16" rx="4" fill="${plan === 'Advanced' ? '#c41e3a' : '#898781'}"/><text x="${W - Rr + 14}" y="${yy + 16}" class="val num" style="font-size:16px">${count(inWindow[plan] ?? 0)} <tspan style="fill:#898781;font-weight:400">of ${count(d.candlesUsable)} candles</tspan></text>`;
   });
   box.innerHTML = `<svg viewBox="0 0 ${W} ${colH + 150}" height="${colH + 150}" role="img" aria-label="Plan history windows against candle counts">${g}</svg>`;
 }
@@ -507,7 +507,7 @@ fetch('/api/results').then(r => r.json()).then(body => {
   if (body.missing) {
     const box = $('#empty'); box.hidden = false;
     box.innerHTML = body.planRequired
-      ? `<h2>This history needs a bigger plan</h2><p class="ink2">Predictefy answered <span class="mono">${esc(body.planRequired.status)} ${esc(body.planRequired.code)}</span>. The free plan reads 7 days of price history, Builder reads 12 months and Pro reads all of it.</p><a class="btn" href="${esc(body.upgradeUrl)}" target="_blank" rel="noopener">See Predictefy plans</a><p class="dim">Or try the pipeline on the free plan: <code>python fetch.py --free</code></p>`
+      ? `<h2>This history needs a bigger plan</h2><p class="ink2">Predictefy answered <span class="mono">${esc(body.planRequired.status)} ${esc(body.planRequired.code)}</span>. The free plan reads 7 days of price history, Advanced reads 12 months and Pro reads all of it.</p><a class="btn" href="${esc(body.upgradeUrl)}" target="_blank" rel="noopener">See Predictefy plans</a><p class="dim">Or try the pipeline on the free plan: <code>python fetch.py --free</code></p>`
       : `<h2>No results yet</h2><p class="ink2">Run <code>python fetch.py</code> to pull the candles, then <code>python backtest.py</code>, and reload this page.</p>`;
     return;
   }
